@@ -110,3 +110,21 @@ jobs:
           $exe = Get-ChildItem -Recurse -Filter 'theforgottenserver-x64.exe' | Select-Object -First 1
           if (-not $exe) { Write-Error "theforgottenserver-x64.exe was not produced"; exit 1 }
           Write-Host "Built $($exe.FullName) ($([math]::Round($exe.Length / 1MB, 1)) MB)"
+
+      # The whole server folder, ready to unzip and run
+      - name: Package server
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem -Recurse -Filter 'theforgottenserver-x64.exe' | Select-Object -First 1
+          New-Item -ItemType Directory -Force package | Out-Null
+          Copy-Item $exe.FullName package
+          Get-ChildItem $exe.DirectoryName -Filter *.dll | Copy-Item -Destination package
+          Copy-Item vcpkg_installed\x64-windows\bin\*.dll package -Force
+          Copy-Item data package\data -Recurse
+          Copy-Item config.lua.dist package\config.lua
+          Copy-Item schema.sql, key.pem package
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tibia-ot-server
+          path: package
