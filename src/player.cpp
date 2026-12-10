@@ -3391,6 +3391,19 @@ void Player::onAttackedCreature(Creature* target, bool addFightTicks /* = true *
 	}
 }
 
+void Player::startPvpManualAim()
+{
+	const int64_t seconds = getInteger(ConfigManager::PVP_MANUAL_AIM_SECONDS);
+	if (seconds <= 0) {
+		return;
+	}
+
+	if (!isPvpManualAim()) {
+		sendTextMessage(MESSAGE_STATUS_SMALL, "PvP: item hotkeys are off. Aim by hand!");
+	}
+	pvpManualAimUntil = OTSYS_TIME() + seconds * 1000;
+}
+
 void Player::onAttacked()
 {
 	Creature::onAttacked();

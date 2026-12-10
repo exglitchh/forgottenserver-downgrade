@@ -898,6 +898,18 @@ BlockType_t Creature::blockHit(Creature* attacker, CombatType_t combatType, int3
 		if (combatType != COMBAT_HEALING) {
 			attacker->onAttackedCreature(this);
 			attacker->onAttackedCreatureBlockHit(blockType);
+
+			// a hit between players, or from a player's summon, switches both to manual aim
+			Player* aggressor = attacker->getPlayer();
+			if (!aggressor && attacker->getMaster()) {
+				aggressor = attacker->getMaster()->getPlayer();
+			}
+
+			Player* victim = getPlayer();
+			if (aggressor && victim && aggressor != victim && !aggressor->isPartner(victim)) {
+				aggressor->startPvpManualAim();
+				victim->startPvpManualAim();
+			}
 		}
 	}
 

@@ -190,6 +190,8 @@ public:
 	}
 
 	bool hasSecureMode() const { return secureMode; }
+	bool isPvpManualAim() const { return pvpManualAimUntil > OTSYS_TIME(); }
+	void startPvpManualAim();
 
 	void setParty(Party* party) { this->party = party; }
 	Party* getParty() const { return party; }
@@ -1059,6 +1061,7 @@ private:
 	uint64_t lastAttack = 0;
 	uint64_t bankBalance = 0;
 	int64_t lastFailedFollow = 0;
+	int64_t pvpManualAimUntil = 0;
 	int64_t skullTicks = 0;
 	int64_t lastWalkthroughAttempt = 0;
 	int64_t lastToggleMount = 0;

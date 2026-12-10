@@ -2075,6 +2075,29 @@ void Game::playerStopAutoWalk(uint32_t playerId)
 	player->stopWalk();
 }
 
+namespace {
+
+// PvP rule: hotkeyed items work against monsters, but fights between players are aimed by hand.
+bool blockPvpHotkey(Player* player, const Item* item, bool isHotkey, const Creature* target)
+{
+	if (!isHotkey || getInteger(ConfigManager::PVP_MANUAL_AIM_SECONDS) <= 0) {
+		return false;
+	}
+
+	bool blocked = player->isPvpManualAim();
+	if (!blocked && target && target != player && target->getPlayer()) {
+		const RuneSpell* rune = g_spells->getRuneSpell(item->getID());
+		blocked = rune && rune->getAggressive();
+	}
+
+	if (blocked) {
+		player->sendTextMessage(MESSAGE_STATUS_SMALL, "You must aim by hand in PvP.");
+	}
+	return blocked;
+}
+
+} // namespace
+
 void Game::playerUseItemEx(uint32_t playerId, const Position& fromPos, uint8_t fromStackPos, uint16_t fromSpriteId,
                            const Position& toPos, uint8_t toStackPos, uint16_t toSpriteId)
 {
@@ -2105,6 +2128,11 @@ void Game::playerUseItemEx(uint32_t playerId, const Position& fromPos, uint8_t f
 		player->setNextActionTask(nullptr);
 
 		g_actions->useItemEx(player, fromPos, toPos, toStackPos, item, isHotkey);
+		return;
+	}
+
+	Tile* aimTile = map.getTile(toPos);
+	if (blockPvpHotkey(player, item, isHotkey, aimTile ? aimTile->getTopCreature() : nullptr)) {
 		return;
 	}
 
@@ -2205,6 +2233,10 @@ void Game::playerUseItem(uint32_t playerId, const Position& pos, uint8_t stackPo
 		return;
 	}
 
+	if (blockPvpHotkey(player, item, isHotkey, nullptr)) {
+		return;
+	}
+
 	ReturnValue ret = g_actions->canUse(player, pos);
 	if (ret != RETURNVALUE_NOERROR) {
 		if (ret == RETURNVALUE_TOOFARAWAY) {
@@ -2297,6 +2329,10 @@ void Game::playerUseWithCreature(uint32_t playerId, const Position& fromPos, uin
 	Item* item = thing->getItem();
 	if (!item || !item->isUseable() || item->getClientID() != spriteId) {
 		player->sendCancelMessage(RETURNVALUE_CANNOTUSETHISOBJECT);
+		return;
+	}
+
+	if (blockPvpHotkey(player, item, isHotkey, creature)) {
 		return;
 	}
 
