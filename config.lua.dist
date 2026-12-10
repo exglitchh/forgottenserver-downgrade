@@ -20,6 +20,9 @@ accountManager = true
 -- NOTE: valid values for worldType are: "pvp", "no-pvp" and "pvp-enforced"
 worldType = "pvp"
 hotkeyAimbotEnabled = true
+-- After a hit between players, both must use runes, potions and fluids by hand for this many seconds.
+-- Attack runes can never be hotkeyed straight at another player. 0 turns the whole rule off.
+pvpManualAimSeconds = 60
 protectionLevel = 1
 killsToRedSkull = 3
 killsToBlackSkull = 6
